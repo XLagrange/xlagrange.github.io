@@ -1,7 +1,6 @@
 ---
 import {
   type BlogPost,
-  estimateReadingMinutes,
   formatDateISO,
   getPostUrl,
 } from '../lib/posts';
@@ -25,7 +24,6 @@ const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
   {
     posts.map((post) => {
       const url = getPostUrl(post);
-      const readingMin = estimateReadingMinutes(post.body);
       return (
         <li class="post-item">
           <article>
@@ -38,14 +36,15 @@ const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
               </time>
             </div>
             {post.data.excerpt && <p class="post-item-excerpt">{post.data.excerpt}</p>}
-            <div class="post-item-meta">
-              <span>约 {readingMin} 分钟</span>
-              {post.data.tags.map((tag) => (
-                <a class="tag-pill" href={`/archive/?tag=${encodeURIComponent(tag)}`}>
-                  {tag}
-                </a>
-              ))}
-            </div>
+            {post.data.tags.length > 0 && (
+              <div class="post-item-meta">
+                {post.data.tags.map((tag) => (
+                  <a class="tag-pill" href={`/archive/?tag=${encodeURIComponent(tag)}`}>
+                    {tag}
+                  </a>
+                ))}
+              </div>
+            )}
           </article>
         </li>
       );

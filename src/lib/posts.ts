@@ -29,18 +29,6 @@ export async function getLeetCodePosts(): Promise<BlogPost[]> {
   return posts.filter((p) => p.data.section === 'leetcode');
 }
 
-export function estimateReadingMinutes(body: string | undefined): number {
-  if (!body) return 1;
-  const cleaned = body
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')
-    .replace(/<[^>]+>/g, ' ');
-  const cjkCount = (cleaned.match(/[\u4e00-\u9fff]/g) || []).length;
-  const wordCount = (cleaned.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9_]+/g) || []).length;
-  const minutes = Math.ceil(cjkCount / 360 + wordCount / 220);
-  return Math.max(1, minutes);
-}
-
 export function formatDateISO(date: Date): string {
   const y = date.getUTCFullYear();
   const m = String(date.getUTCMonth() + 1).padStart(2, '0');

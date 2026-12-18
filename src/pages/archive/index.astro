@@ -2,14 +2,12 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   formatDateMonthDay,
-  getLeetCodePosts,
   getPersonalPosts,
   getPostUrl,
   groupByYear,
 } from '../../lib/posts';
 
 const personalPosts = await getPersonalPosts();
-const leetcodePosts = await getLeetCodePosts();
 const yearGroups = groupByYear(personalPosts);
 
 const tagCounts = new Map<string, number>();
@@ -25,11 +23,6 @@ const sortedTags = Array.from(tagCounts.entries()).sort((a, b) => b[1] - a[1]);
   <div class="container">
     <header class="page-header">
       <h1 class="page-title">归档</h1>
-      <p class="page-desc">
-        共 {personalPosts.length} 篇个人文章（2013–{yearGroups[0]?.year || 2026}）。另收录
-        <a href="/leetcode/">{leetcodePosts.length} 篇 LeetCode 刷题笔记</a>
-        于独立归档。
-      </p>
     </header>
 
     <div class="filter-bar" role="group" aria-label="按标签筛选">

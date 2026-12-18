@@ -1,35 +1,21 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getLeetCodePosts, getPersonalPosts } from '../../lib/posts';
-
-const personalPosts = await getPersonalPosts();
-const leetcodePosts = await getLeetCodePosts();
 ---
 
-<BaseLayout title="关于" description="关于咪崽与随便说哈" activeNav="about">
+<BaseLayout title="关于" description="随便说哈" activeNav="about">
   <div class="container">
     <header class="page-header">
       <h1 class="page-title">关于</h1>
     </header>
 
     <div class="prose">
-      <p>你好，欢迎来到<strong>随便说哈</strong>。</p>
-      <p>
-        这里是咪崽的个人博客。从 2013 年起断断续续写到了今天，目前记录了 {personalPosts.length} 篇个人文章——
-        有生活日常与年度总结，有读书与历史笔记，也有一些零散的课程笔记与随想。
-      </p>
-      <p>
-        早年刷题留下的 {leetcodePosts.length} 篇算法笔记单独收纳在
-        <a href="/leetcode/">LeetCode 归档</a>，方便检索，也不打扰这里作为个人博客的阅读节奏。
-      </p>
-
-      <h2>找到我</h2>
+      <p>咪崽的个人记录，自 2013 年起。</p>
       <ul>
         <li>
           豆瓣：<a href="https://www.douban.com/people/lagrangeisright" target="_blank" rel="noopener noreferrer">咪崽LaGrange</a>
         </li>
         <li>
-          订阅：<a href="/feed.xml">RSS Feed</a>
+          订阅：<a href="/feed.xml">RSS</a>
         </li>
       </ul>
     </div>

@@ -3,7 +3,6 @@ import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   type BlogPost,
-  estimateReadingMinutes,
   formatDateChinese,
   formatDateISO,
   getAllPosts,
@@ -37,7 +36,6 @@ interface Props {
 
 const { post, newerPost, olderPost } = Astro.props;
 const { Content, headings } = await render(post);
-const readingMin = estimateReadingMinutes(post.body);
 const isLeetCode = post.data.section === 'leetcode';
 
 const tocHeadings = headings.filter((h) => h.depth >= 1 && h.depth <= 3);
@@ -66,8 +64,6 @@ const minDepth = hasToc ? Math.min(...tocHeadings.map((h) => h.depth)) : 1;
           >
             {formatDateChinese(post.data.date)}
           </time>
-          <span class="meta-dot">·</span>
-          <span>约 {readingMin} 分钟阅读</span>
           {
             post.data.tags.length > 0 && (
               <>

@@ -223,40 +223,6 @@ a {
   margin: 0 auto;
 }
 
-/* Editorial intro */
-.home-intro {
-  margin-bottom: 36px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--border);
-}
-
-.home-tagline {
-  margin: 0 0 10px;
-  font-family: var(--font-serif);
-  font-size: 1.08rem;
-  color: var(--text-strong);
-  letter-spacing: 0.01em;
-}
-
-.home-submeta {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--text-muted);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-}
-
-.home-submeta a {
-  color: var(--accent);
-  border-bottom: 1px solid transparent;
-}
-
-.home-submeta a:hover {
-  border-bottom-color: var(--accent);
-}
-
 /* Minimalist Directory Post List */
 .post-list {
   list-style: none;
