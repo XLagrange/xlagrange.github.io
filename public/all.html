@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="canonical" href="/archive/" />
+    <title>归档 · 随便说哈</title>
+    <script>
+      (function () {
+        var tag = new URLSearchParams(window.location.search).get('tag');
+        if (tag && tag.toLowerCase() === 'leetcode') {
+          window.location.replace('/leetcode/');
+        } else if (tag) {
+          window.location.replace('/archive/?tag=' + encodeURIComponent(tag));
+        } else {
+          window.location.replace('/archive/');
+        }
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/archive/" /></noscript>
+  </head>
+  <body>
+    <p>正在跳转到 <a href="/archive/">/archive/</a>…</p>
+  </body>
+</html>

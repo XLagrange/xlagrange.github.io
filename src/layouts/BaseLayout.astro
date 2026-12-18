@@ -1,0 +1,350 @@
+---
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeNav?: 'home' | 'archive' | 'leetcode' | 'about';
+  isArticle?: boolean;
+}
+
+const {
+  title,
+  description = '咪崽的个人博客 — 记录生活、读书、思考与远行。',
+  activeNav,
+  isArticle = false,
+} = Astro.props;
+
+const siteTitle = '随便说哈';
+const fullTitle = title ? `${title} · ${siteTitle}` : siteTitle;
+const currentYear = new Date().getFullYear();
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <link rel="alternate" type="application/rss+xml" title={siteTitle} href="/feed.xml" />
+
+    <meta property="og:type" content={isArticle ? 'article' : 'website'} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={siteTitle} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script is:inline>
+      (function () {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored || (prefersDark ? 'dark' : 'light');
+        if (theme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="site-brand" aria-label={siteTitle}>
+          <span class="brand-mark" aria-hidden="true">说</span>
+          <span>{siteTitle}</span>
+        </a>
+
+        <nav class="site-nav" aria-label="主导航">
+          <div class="nav-links">
+            <a href="/" class="nav-link" aria-current={activeNav === 'home' ? 'page' : undefined}>
+              首页
+            </a>
+            <a
+              href="/archive/"
+              class="nav-link"
+              aria-current={activeNav === 'archive' ? 'page' : undefined}
+            >
+              归档
+            </a>
+            <a
+              href="/leetcode/"
+              class="nav-link"
+              aria-current={activeNav === 'leetcode' ? 'page' : undefined}
+            >
+              LeetCode
+            </a>
+            <a
+              href="/about/"
+              class="nav-link"
+              aria-current={activeNav === 'about' ? 'page' : undefined}
+            >
+              关于
+            </a>
+          </div>
+
+          <div class="nav-actions">
+            <button
+              type="button"
+              id="open-search-btn"
+              class="icon-btn"
+              aria-label="搜索文章 (Cmd/Ctrl + K)"
+              title="搜索 (⌘K)"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="20" y1="20" x2="16.2" y2="16.2" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              id="theme-toggle-btn"
+              class="icon-btn"
+              aria-label="切换浅色或深色主题"
+              title="切换深浅色主题"
+            >
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+              </svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4.5" />
+                <line x1="12" y1="2.5" x2="12" y2="5" />
+                <line x1="12" y1="19" x2="12" y2="21.5" />
+                <line x1="4.93" y1="4.93" x2="6.7" y2="6.7" />
+                <line x1="17.3" y1="17.3" x2="19.07" y2="19.07" />
+                <line x1="2.5" y1="12" x2="5" y2="12" />
+                <line x1="19" y1="12" x2="21.5" y2="12" />
+                <line x1="4.93" y1="19.07" x2="6.7" y2="17.3" />
+                <line x1="17.3" y1="6.7" x2="19.07" y2="4.93" />
+              </svg>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>© 2013–{currentYear} 随便说哈 · 咪崽</span>
+        <div class="footer-links">
+          <a href="https://www.douban.com/people/lagrangeisright" target="_blank" rel="noopener noreferrer">
+            豆瓣
+          </a>
+          <a href="/archive/">归档</a>
+          <a href="/leetcode/">LeetCode</a>
+          <a href="/feed.xml">RSS</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Search Modal -->
+    <div id="search-backdrop" class="search-backdrop" role="dialog" aria-modal="true" aria-label="站内搜索">
+      <div class="search-modal">
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            placeholder="搜索文章、读书笔记或 LeetCode 题解…"
+            autocomplete="off"
+          />
+          <span class="search-kbd">ESC</span>
+        </div>
+        <div id="search-results" class="search-results">
+          <div class="search-empty">输入关键词开始搜索（支持全文检索）</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back to Top -->
+    <button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部" title="回到顶部">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="18 15 12 9 6 15" />
+      </svg>
+    </button>
+
+    <script is:inline>
+      (function () {
+        // Theme toggle
+        const toggleBtn = document.getElementById('theme-toggle-btn');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const next = isDark ? 'light' : 'dark';
+            if (next === 'dark') {
+              document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+              document.documentElement.removeAttribute('data-theme');
+            }
+            localStorage.setItem('theme', next);
+          });
+        }
+
+        // Back to top
+        const topBtn = document.getElementById('back-to-top');
+        if (topBtn) {
+          const onScroll = () => {
+            topBtn.classList.toggle('is-visible', window.scrollY > 420);
+          };
+          window.addEventListener('scroll', onScroll, { passive: true });
+          onScroll();
+          topBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+
+        // Search modal (Pagefind with graceful JSON fallback)
+        const backdrop = document.getElementById('search-backdrop');
+        const openBtn = document.getElementById('open-search-btn');
+        const input = document.getElementById('search-input');
+        const resultsEl = document.getElementById('search-results');
+
+        let pagefind = null;
+        let pagefindTried = false;
+        let fallbackIndex = null;
+
+        async function loadSearchBackend() {
+          if (!pagefindTried) {
+            pagefindTried = true;
+            try {
+              const modPath = '/pagefind/pagefind.js';
+              pagefind = await import(modPath);
+              if (pagefind && typeof pagefind.init === 'function') {
+                await pagefind.init();
+              }
+            } catch {
+              pagefind = null;
+            }
+          }
+          if (!pagefind && !fallbackIndex) {
+            try {
+              const res = await fetch('/search-index.json');
+              if (res.ok) fallbackIndex = await res.json();
+            } catch {
+              fallbackIndex = [];
+            }
+          }
+        }
+
+        function escapeHtml(str) {
+          return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function openSearch() {
+          if (!backdrop || !input) return;
+          backdrop.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+          input.focus();
+          loadSearchBackend();
+        }
+
+        function closeSearch() {
+          if (!backdrop) return;
+          backdrop.classList.remove('is-open');
+          document.body.style.overflow = '';
+        }
+
+        if (openBtn) openBtn.addEventListener('click', openSearch);
+        if (backdrop) {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) closeSearch();
+          });
+        }
+
+        document.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (backdrop && backdrop.classList.contains('is-open')) {
+              closeSearch();
+            } else {
+              openSearch();
+            }
+          } else if (e.key === 'Escape' && backdrop && backdrop.classList.contains('is-open')) {
+            closeSearch();
+          }
+        });
+
+        let timer = null;
+        if (input && resultsEl) {
+          input.addEventListener('input', () => {
+            clearTimeout(timer);
+            const q = input.value.trim();
+            if (!q) {
+              resultsEl.innerHTML = '<div class="search-empty">输入关键词开始搜索（支持全文检索）</div>';
+              return;
+            }
+            timer = setTimeout(async () => {
+              await loadSearchBackend();
+              if (pagefind) {
+                const search = await pagefind.search(q);
+                const hits = await Promise.all(search.results.slice(0, 14).map((r) => r.data()));
+                if (!hits.length) {
+                  resultsEl.innerHTML = '<div class="search-empty">没有找到相关文章</div>';
+                  return;
+                }
+                resultsEl.innerHTML = hits
+                  .map(
+                    (h) => `
+                    <a class="search-hit" href="${escapeHtml(h.url)}">
+                      <div class="search-hit-title">${escapeHtml(h.meta?.title || h.url)}</div>
+                      ${h.meta?.date ? `<div class="search-hit-meta">${escapeHtml(h.meta.date)}</div>` : ''}
+                      <div class="search-hit-excerpt">${h.excerpt || ''}</div>
+                    </a>`
+                  )
+                  .join('');
+              } else if (Array.isArray(fallbackIndex)) {
+                const lower = q.toLowerCase();
+                const hits = fallbackIndex
+                  .filter(
+                    (item) =>
+                      item.title.toLowerCase().includes(lower) ||
+                      item.excerpt.toLowerCase().includes(lower) ||
+                      item.tags.some((t) => t.toLowerCase().includes(lower))
+                  )
+                  .slice(0, 14);
+                if (!hits.length) {
+                  resultsEl.innerHTML = '<div class="search-empty">没有找到相关文章</div>';
+                  return;
+                }
+                resultsEl.innerHTML = hits
+                  .map(
+                    (h) => `
+                    <a class="search-hit" href="${escapeHtml(h.url)}">
+                      <div class="search-hit-title">${escapeHtml(h.title)}</div>
+                      <div class="search-hit-meta">${escapeHtml(h.date)}${h.section === 'leetcode' ? ' · LeetCode' : ''}</div>
+                      ${h.excerpt ? `<div class="search-hit-excerpt">${escapeHtml(h.excerpt)}</div>` : ''}
+                    </a>`
+                  )
+                  .join('');
+              }
+            }, 140);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

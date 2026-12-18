@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  formatDateMonthDay,
+  getLeetCodePosts,
+  getPersonalPosts,
+  getPostUrl,
+  groupByYear,
+} from '../../lib/posts';
+
+const personalPosts = await getPersonalPosts();
+const leetcodePosts = await getLeetCodePosts();
+const yearGroups = groupByYear(personalPosts);
+
+const tagCounts = new Map<string, number>();
+for (const post of personalPosts) {
+  for (const tag of post.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  }
+}
+const sortedTags = Array.from(tagCounts.entries()).sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout title="归档" description="按年份与标签浏览随便说哈的全部个人文章" activeNav="archive">
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">归档</h1>
+      <p class="page-desc">
+        共 {personalPosts.length} 篇个人文章（2013–{yearGroups[0]?.year || 2026}）。另收录
+        <a href="/leetcode/">{leetcodePosts.length} 篇 LeetCode 刷题笔记</a>
+        于独立归档。
+      </p>
+    </header>
+
+    <div class="filter-bar" role="group" aria-label="按标签筛选">
+      <button type="button" class="tag-pill is-active" data-tag="">
+        全部 ({personalPosts.length})
+      </button>
+      {
+        sortedTags.map(([tag, count]) => (
+          <button type="button" class="tag-pill" data-tag={tag}>
+            {tag} ({count})
+          </button>
+        ))
+      }
+    </div>
+
+    <div id="archive-container">
+      {
+        yearGroups.map(({ year, posts }) => (
+          <section class="year-group" data-year={year}>
+            <h2 class="year-heading">
+              <span>{year}</span>
+              <span class="year-count">{posts.length} 篇</span>
+            </h2>
+            <ul class="archive-list">
+              {posts.map((post) => (
+                <li
+                  class="archive-row"
+                  data-tags={post.data.tags.join('|')}
+                >
+                  <time class="archive-date" datetime={post.data.date.toISOString()}>
+                    {formatDateMonthDay(post.data.date)}
+                  </time>
+                  <a class="archive-title" href={getPostUrl(post)}>
+                    {post.data.title}
+                  </a>
+                  {post.data.tags.length > 0 && (
+                    <span class="archive-tag">{post.data.tags.join(' · ')}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll('.filter-bar button[data-tag]'));
+      const groups = Array.from(document.querySelectorAll('#archive-container .year-group'));
+
+      function applyTag(selectedTag, pushUrl) {
+        buttons.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.tag === selectedTag);
+        });
+
+        groups.forEach((group) => {
+          const rows = Array.from(group.querySelectorAll('.archive-row'));
+          let visibleCount = 0;
+          rows.forEach((row) => {
+            const tags = (row.dataset.tags || '').split('|').filter(Boolean);
+            const match = !selectedTag || tags.includes(selectedTag);
+            row.style.display = match ? '' : 'none';
+            if (match) visibleCount += 1;
+          });
+          group.style.display = visibleCount > 0 ? '' : 'none';
+          const countEl = group.querySelector('.year-count');
+          if (countEl) countEl.textContent = `${visibleCount} 篇`;
+        });
+
+        if (pushUrl) {
+          const url = new URL(window.location.href);
+          if (selectedTag) {
+            url.searchParams.set('tag', selectedTag);
+          } else {
+            url.searchParams.delete('tag');
+          }
+          window.history.replaceState({}, '', url);
+        }
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => applyTag(btn.dataset.tag || '', true));
+      });
+
+      const initialTag = new URLSearchParams(window.location.search).get('tag') || '';
+      if (initialTag) {
+        if (initialTag.toLowerCase() === 'leetcode') {
+          window.location.replace('/leetcode/');
+          return;
+        }
+        applyTag(initialTag, false);
+      }
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  formatDateMonthDay,
+  getLeetCodePosts,
+  getPostUrl,
+  groupByYear,
+} from '../../lib/posts';
+
+const leetcodePosts = await getLeetCodePosts();
+const yearGroups = groupByYear(leetcodePosts);
+---
+
+<BaseLayout title="LeetCode 归档" description="LeetCode 算法刷题与解题思路独立归档" activeNav="leetcode">
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">LeetCode 归档</h1>
+      <p class="page-desc">
+        独立收纳的 {leetcodePosts.length} 篇算法题解与刷题记录，不与个人随笔混排。也可以前往
+        <a href="/archive/">个人文章归档</a>。
+      </p>
+    </header>
+
+    <input
+      id="leetcode-filter"
+      class="filter-input"
+      type="search"
+      placeholder="输入题名或关键词快速筛选（例如：DFS、DP、Tree、2018）…"
+      aria-label="筛选 LeetCode 题解"
+    />
+
+    <div id="leetcode-container">
+      {
+        yearGroups.map(({ year, posts }) => (
+          <section class="year-group" data-year={year}>
+            <h2 class="year-heading">
+              <span>{year}</span>
+              <span class="year-count">{posts.length} 篇</span>
+            </h2>
+            <ul class="archive-list">
+              {posts.map((post) => (
+                <li
+                  class="archive-row"
+                  data-search={`${post.data.title} ${year}`.toLowerCase()}
+                >
+                  <time class="archive-date" datetime={post.data.date.toISOString()}>
+                    {formatDateMonthDay(post.data.date)}
+                  </time>
+                  <a class="archive-title" href={getPostUrl(post)}>
+                    {post.data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      const input = document.getElementById('leetcode-filter');
+      const groups = Array.from(document.querySelectorAll('#leetcode-container .year-group'));
+      if (!input) return;
+
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        groups.forEach((group) => {
+          const rows = Array.from(group.querySelectorAll('.archive-row'));
+          let visible = 0;
+          rows.forEach((row) => {
+            const hay = row.dataset.search || '';
+            const ok = !q || hay.includes(q);
+            row.style.display = ok ? '' : 'none';
+            if (ok) visible += 1;
+          });
+          group.style.display = visible > 0 ? '' : 'none';
+          const countEl = group.querySelector('.year-count');
+          if (countEl) countEl.textContent = `${visible} 篇`;
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

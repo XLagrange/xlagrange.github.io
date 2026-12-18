@@ -1,10 +1,19 @@
-_site/*
-_theme_packages/*
-.idea/*
-Thumbs.db
+# build output
+dist/
+
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment variables
+.env
+.env.production
+
+# macOS / OS files
 .DS_Store
-
-!.gitkeep
-
-.rbenv-version
-.rvmrc
+Thumbs.db

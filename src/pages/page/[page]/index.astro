@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostList from '../../../components/PostList.astro';
+import { getPersonalPosts } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const PAGE_SIZE = 12;
+  const personalPosts = await getPersonalPosts();
+  const totalPages = Math.ceil(personalPosts.length / PAGE_SIZE);
+
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, idx) => {
+    const page = idx + 2;
+    const start = (page - 1) * PAGE_SIZE;
+    return {
+      params: { page: String(page) },
+      props: {
+        posts: personalPosts.slice(start, start + PAGE_SIZE),
+        currentPage: page,
+        totalPages,
+      },
+    };
+  });
+}
+
+const { posts, currentPage, totalPages } = Astro.props;
+---
+
+<BaseLayout title={`第 ${currentPage} 页`} activeNav="home">
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">文章目录 · 第 {currentPage} 页</h1>
+      <p class="page-desc">共 {totalPages} 页 · <a href="/">返回最新文章</a></p>
+    </header>
+
+    <PostList posts={posts} currentPage={currentPage} totalPages={totalPages} />
+  </div>
+</BaseLayout>

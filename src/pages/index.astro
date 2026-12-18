@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { getLeetCodePosts, getPersonalPosts } from '../lib/posts';
+
+const PAGE_SIZE = 12;
+const personalPosts = await getPersonalPosts();
+const leetcodePosts = await getLeetCodePosts();
+const totalPages = Math.ceil(personalPosts.length / PAGE_SIZE);
+const pagePosts = personalPosts.slice(0, PAGE_SIZE);
+---
+
+<BaseLayout activeNav="home">
+  <div class="container">
+    <section class="home-intro" aria-label="站点简介">
+      <p class="home-tagline">记录生活、读书、思考与远行。</p>
+      <p class="home-submeta">
+        <span>共 {personalPosts.length} 篇个人文章</span>
+        <span>·</span>
+        <a href="/archive/">按年份与标签浏览</a>
+        <span>·</span>
+        <a href="/leetcode/">LeetCode 刷题归档（{leetcodePosts.length} 篇）</a>
+      </p>
+    </section>
+
+    <PostList posts={pagePosts} currentPage={1} totalPages={totalPages} />
+  </div>
+</BaseLayout>

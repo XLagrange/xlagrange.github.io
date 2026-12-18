@@ -1,0 +1,273 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  type BlogPost,
+  estimateReadingMinutes,
+  formatDateChinese,
+  formatDateISO,
+  getAllPosts,
+  getPostUrl,
+} from '../lib/posts';
+
+export async function getStaticPaths() {
+  const allPosts = await getAllPosts();
+  const blogPosts = allPosts.filter((p) => p.data.section === 'blog');
+  const leetcodePosts = allPosts.filter((p) => p.data.section === 'leetcode');
+
+  function makeEntries(list: BlogPost[]) {
+    return list.map((post, idx) => ({
+      params: { postPath: post.data.legacyUrl },
+      props: {
+        post,
+        newerPost: idx > 0 ? list[idx - 1] : null,
+        olderPost: idx < list.length - 1 ? list[idx + 1] : null,
+      },
+    }));
+  }
+
+  return [...makeEntries(blogPosts), ...makeEntries(leetcodePosts)];
+}
+
+interface Props {
+  post: BlogPost;
+  newerPost: BlogPost | null;
+  olderPost: BlogPost | null;
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const { Content, headings } = await render(post);
+const readingMin = estimateReadingMinutes(post.body);
+const isLeetCode = post.data.section === 'leetcode';
+
+const tocHeadings = headings.filter((h) => h.depth >= 1 && h.depth <= 3);
+const hasToc = tocHeadings.length >= 2;
+const minDepth = hasToc ? Math.min(...tocHeadings.map((h) => h.depth)) : 1;
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.excerpt || post.data.title}
+  activeNav={isLeetCode ? 'leetcode' : 'home'}
+  isArticle={true}
+>
+  <div class="article-shell">
+    <article class="article-column" data-pagefind-body>
+      <a class="post-back" href={isLeetCode ? '/leetcode/' : '/'}>
+        ← {isLeetCode ? '返回 LeetCode 归档' : '返回文章目录'}
+      </a>
+
+      <header class="post-header">
+        <h1 class="post-title" data-pagefind-meta="title">{post.data.title}</h1>
+        <div class="post-meta-row">
+          <time
+            datetime={post.data.date.toISOString()}
+            data-pagefind-meta={`date:${formatDateISO(post.data.date)}`}
+          >
+            {formatDateChinese(post.data.date)}
+          </time>
+          <span class="meta-dot">·</span>
+          <span>约 {readingMin} 分钟阅读</span>
+          {
+            post.data.tags.length > 0 && (
+              <>
+                <span class="meta-dot">·</span>
+                {post.data.tags.map((tag) => (
+                  <a
+                    class="tag-pill"
+                    href={
+                      tag.toLowerCase() === 'leetcode'
+                        ? '/leetcode/'
+                        : `/archive/?tag=${encodeURIComponent(tag)}`
+                    }
+                  >
+                    {tag}
+                  </a>
+                ))}
+              </>
+            )
+          }
+        </div>
+      </header>
+
+      {
+        hasToc && (
+          <details class="mobile-toc" data-pagefind-ignore>
+            <summary>目录</summary>
+            <ul class="toc-list">
+              {tocHeadings.map((h) => (
+                <li class={`toc-item toc-depth-${Math.min(3, h.depth - minDepth + 1)}`}>
+                  <a class="toc-link" href={`#${h.slug}`}>
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )
+      }
+
+      <div class="prose" id="article-prose">
+        <Content />
+      </div>
+
+      {
+        (newerPost || olderPost) && (
+          <nav class="post-nav" aria-label="相邻文章" data-pagefind-ignore>
+            {olderPost ? (
+              <a class="post-nav-link" href={getPostUrl(olderPost)}>
+                <span class="post-nav-label">← 上一篇</span>
+                <span class="post-nav-title">{olderPost.data.title}</span>
+              </a>
+            ) : (
+              <div />
+            )}
+
+            {newerPost && (
+              <a class="post-nav-link is-next" href={getPostUrl(newerPost)}>
+                <span class="post-nav-label">下一篇 →</span>
+                <span class="post-nav-title">{newerPost.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </article>
+
+    {
+      hasToc && (
+        <aside class="article-toc-rail" aria-label="文章目录" data-pagefind-ignore>
+          <p class="toc-label">目录</p>
+          <ul class="toc-list" id="desktop-toc-list">
+            {tocHeadings.map((h) => (
+              <li class={`toc-item toc-depth-${Math.min(3, h.depth - minDepth + 1)}`}>
+                <a class="toc-link" href={`#${h.slug}`} data-toc-slug={h.slug}>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="image-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script is:inline>
+    (function () {
+      const prose = document.getElementById('article-prose');
+      if (!prose) return;
+
+      // 1. Enhance code blocks with language bar + copy button
+      prose.querySelectorAll('pre').forEach((pre) => {
+        if (pre.parentElement && pre.parentElement.classList.contains('code-block-wrapper')) return;
+        const lang = (pre.getAttribute('data-language') || '').trim();
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block-wrapper';
+
+        const toolbar = document.createElement('div');
+        toolbar.className = 'code-block-toolbar';
+
+        const langSpan = document.createElement('span');
+        langSpan.className = 'code-lang';
+        langSpan.textContent = lang && lang !== 'plaintext' ? lang : 'code';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-code-btn';
+        copyBtn.textContent = '复制';
+
+        copyBtn.addEventListener('click', async () => {
+          const text = pre.innerText;
+          try {
+            await navigator.clipboard.writeText(text);
+            copyBtn.textContent = '已复制';
+            copyBtn.classList.add('is-copied');
+            setTimeout(() => {
+              copyBtn.textContent = '复制';
+              copyBtn.classList.remove('is-copied');
+            }, 1600);
+          } catch {
+            copyBtn.textContent = '复制失败';
+          }
+        });
+
+        toolbar.appendChild(langSpan);
+        toolbar.appendChild(copyBtn);
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(toolbar);
+        wrapper.appendChild(pre);
+      });
+
+      // 2. Lazy loading + lightbox for images
+      const lightbox = document.getElementById('image-lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+
+      prose.querySelectorAll('img').forEach((img) => {
+        if (!img.hasAttribute('loading')) {
+          img.setAttribute('loading', 'lazy');
+        }
+        img.addEventListener('click', () => {
+          if (!lightbox || !lightboxImg) return;
+          lightboxImg.src = img.currentSrc || img.src;
+          lightboxImg.alt = img.alt || '';
+          lightbox.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+        });
+      });
+
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+
+      if (lightbox) {
+        lightbox.addEventListener('click', closeLightbox);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && lightbox.classList.contains('is-open')) {
+            closeLightbox();
+          }
+        });
+      }
+
+      // 3. Desktop TOC Scrollspy
+      const tocLinks = Array.from(document.querySelectorAll('#desktop-toc-list a[data-toc-slug]'));
+      if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+        const headingEls = tocLinks
+          .map((link) => document.getElementById(link.dataset.tocSlug || ''))
+          .filter(Boolean);
+
+        let activeSlug = headingEls[0]?.id || '';
+
+        const setActive = (slug) => {
+          if (!slug) return;
+          activeSlug = slug;
+          tocLinks.forEach((link) => {
+            link.classList.toggle('is-active', link.dataset.tocSlug === slug);
+          });
+        };
+
+        setActive(activeSlug);
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible.length > 0) {
+              setActive(visible[0].target.id);
+            }
+          },
+          { rootMargin: '-80px 0px -70% 0px', threshold: 0 }
+        );
+
+        headingEls.forEach((el) => observer.observe(el));
+      }
+    })();
+  </script>
+</BaseLayout>
