@@ -75,6 +75,10 @@ const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
         ))}
       </div>
 
+      <span class="page-summary-mobile" aria-live="polite">
+        {currentPage} / {totalPages}
+      </span>
+
       <a
         href={currentPage < totalPages ? pageHref(currentPage + 1) : '#'}
         class={`page-btn${currentPage >= totalPages ? ' is-disabled' : ''}`}

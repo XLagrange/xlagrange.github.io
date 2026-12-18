@@ -59,7 +59,9 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     </script>
   </head>
   <body>
-    <header class="site-header">
+    {isArticle && <div id="reading-progress" class="reading-progress" aria-hidden="true" />}
+
+    <header id="site-header" class="site-header">
       <div class="header-inner">
         <a href="/" class="site-brand" aria-label={siteTitle}>
           <span class="brand-mark" aria-hidden="true">说</span>
@@ -169,6 +171,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
             autocomplete="off"
           />
           <span class="search-kbd">ESC</span>
+          <button type="button" id="search-close-btn" class="search-close-btn">取消</button>
         </div>
         <div id="search-results" class="search-results">
           <div class="search-empty">输入关键词开始搜索（支持全文检索）</div>
@@ -200,14 +203,49 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
           });
         }
 
-        // Back to top
+        // Back to top, reading progress, and mobile header auto-hide
         const topBtn = document.getElementById('back-to-top');
+        const progressBar = document.getElementById('reading-progress');
+        const siteHeader = document.getElementById('site-header');
+        let lastScrollY = window.scrollY;
+        let ticking = false;
+
+        const updateScrollUI = () => {
+          const y = window.scrollY;
+          if (topBtn) {
+            topBtn.classList.toggle('is-visible', y > 420);
+          }
+          if (progressBar) {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0;
+            progressBar.style.width = `${pct.toFixed(1)}%`;
+          }
+          if (siteHeader) {
+            const isMobile = window.innerWidth <= 640;
+            if (!isMobile || y < 80) {
+              siteHeader.classList.remove('is-hidden');
+            } else if (y > lastScrollY + 10) {
+              siteHeader.classList.add('is-hidden');
+            } else if (y < lastScrollY - 10) {
+              siteHeader.classList.remove('is-hidden');
+            }
+          }
+          lastScrollY = y;
+          ticking = false;
+        };
+
+        const onScroll = () => {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(updateScrollUI);
+          }
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', updateScrollUI, { passive: true });
+        updateScrollUI();
+
         if (topBtn) {
-          const onScroll = () => {
-            topBtn.classList.toggle('is-visible', window.scrollY > 420);
-          };
-          window.addEventListener('scroll', onScroll, { passive: true });
-          onScroll();
           topBtn.addEventListener('click', () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           });
@@ -216,6 +254,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
         // Search modal (Pagefind with graceful JSON fallback)
         const backdrop = document.getElementById('search-backdrop');
         const openBtn = document.getElementById('open-search-btn');
+        const closeBtn = document.getElementById('search-close-btn');
         const input = document.getElementById('search-input');
         const resultsEl = document.getElementById('search-results');
 
@@ -269,6 +308,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
         }
 
         if (openBtn) openBtn.addEventListener('click', openSearch);
+        if (closeBtn) closeBtn.addEventListener('click', closeSearch);
         if (backdrop) {
           backdrop.addEventListener('click', (e) => {
             if (e.target === backdrop) closeSearch();

@@ -150,6 +150,7 @@ const minDepth = hasToc ? Math.min(...tocHeadings.map((h) => h.depth)) : 1;
 
   <!-- Image Lightbox -->
   <div id="image-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="图片预览">
+    <button type="button" id="lightbox-close" class="lightbox-close" aria-label="关闭预览">×</button>
     <img id="lightbox-img" src="" alt="" />
   </div>
 
@@ -224,10 +225,22 @@ const minDepth = hasToc ? Math.min(...tocHeadings.map((h) => h.depth)) : 1;
 
       if (lightbox) {
         lightbox.addEventListener('click', closeLightbox);
+        const lbClose = document.getElementById('lightbox-close');
+        if (lbClose) lbClose.addEventListener('click', closeLightbox);
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape' && lightbox.classList.contains('is-open')) {
             closeLightbox();
           }
+        });
+      }
+
+      // 2.5 Auto-close mobile TOC after tapping a heading link
+      const mobileToc = document.querySelector('details.mobile-toc');
+      if (mobileToc) {
+        mobileToc.querySelectorAll('a.toc-link').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileToc.removeAttribute('open');
+          });
         });
       }
 
