@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   formatDateMonthDay,
   getLeetCodePosts,
+  getPostDate,
   getPostUrl,
   groupByYear,
 } from '../../lib/posts';
@@ -39,8 +40,8 @@ const yearGroups = groupByYear(leetcodePosts);
                   class="archive-row"
                   data-search={`${post.data.title} ${year}`.toLowerCase()}
                 >
-                  <time class="archive-date" datetime={post.data.date.toISOString()}>
-                    {formatDateMonthDay(post.data.date)}
+                  <time class="archive-date" datetime={getPostDate(post).toISOString()}>
+                    {formatDateMonthDay(getPostDate(post))}
                   </time>
                   <a class="archive-title" href={getPostUrl(post)}>
                     {post.data.title}

@@ -1,13 +1,20 @@
-import { formatDateISO, getAllPosts, getPostUrl } from '../lib/posts';
+import {
+  formatDateISO,
+  getAllPosts,
+  getPostDate,
+  getPostExcerpt,
+  getPostSection,
+  getPostUrl,
+} from '../lib/posts';
 
 export async function GET() {
   const posts = await getAllPosts();
   const payload = posts.map((post) => ({
     title: post.data.title,
-    date: formatDateISO(post.data.date),
+    date: formatDateISO(getPostDate(post)),
     tags: post.data.tags,
-    section: post.data.section,
-    excerpt: post.data.excerpt,
+    section: getPostSection(post),
+    excerpt: getPostExcerpt(post),
     url: getPostUrl(post),
   }));
 

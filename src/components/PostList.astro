@@ -2,6 +2,8 @@
 import {
   type BlogPost,
   formatDateISO,
+  getPostDate,
+  getPostExcerpt,
   getPostUrl,
 } from '../lib/posts';
 
@@ -24,6 +26,8 @@ const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
   {
     posts.map((post) => {
       const url = getPostUrl(post);
+      const date = getPostDate(post);
+      const excerpt = getPostExcerpt(post);
       return (
         <li class="post-item">
           <article>
@@ -31,11 +35,11 @@ const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
               <h2 class="post-item-title">
                 <a href={url}>{post.data.title}</a>
               </h2>
-              <time class="post-item-date" datetime={post.data.date.toISOString()}>
-                {formatDateISO(post.data.date)}
+              <time class="post-item-date" datetime={date.toISOString()}>
+                {formatDateISO(date)}
               </time>
             </div>
-            {post.data.excerpt && <p class="post-item-excerpt">{post.data.excerpt}</p>}
+            {excerpt && <p class="post-item-excerpt">{excerpt}</p>}
             {post.data.tags.length > 0 && (
               <div class="post-item-meta">
                 {post.data.tags.map((tag) => (

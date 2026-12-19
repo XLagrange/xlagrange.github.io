@@ -6,17 +6,21 @@ import {
   formatDateChinese,
   formatDateISO,
   getAllPosts,
+  getPostDate,
+  getPostExcerpt,
+  getPostPath,
+  getPostSection,
   getPostUrl,
 } from '../lib/posts';
 
 export async function getStaticPaths() {
   const allPosts = await getAllPosts();
-  const blogPosts = allPosts.filter((p) => p.data.section === 'blog');
-  const leetcodePosts = allPosts.filter((p) => p.data.section === 'leetcode');
+  const blogPosts = allPosts.filter((p) => getPostSection(p) === 'blog');
+  const leetcodePosts = allPosts.filter((p) => getPostSection(p) === 'leetcode');
 
   function makeEntries(list: BlogPost[]) {
     return list.map((post, idx) => ({
-      params: { postPath: post.data.legacyUrl },
+      params: { postPath: getPostPath(post) },
       props: {
         post,
         newerPost: idx > 0 ? list[idx - 1] : null,
@@ -36,7 +40,9 @@ interface Props {
 
 const { post, newerPost, olderPost } = Astro.props;
 const { Content, headings } = await render(post);
-const isLeetCode = post.data.section === 'leetcode';
+const postDate = getPostDate(post);
+const postExcerpt = getPostExcerpt(post);
+const isLeetCode = getPostSection(post) === 'leetcode';
 
 const tocHeadings = headings.filter((h) => h.depth >= 1 && h.depth <= 3);
 const hasToc = tocHeadings.length >= 2;
@@ -45,7 +51,7 @@ const minDepth = hasToc ? Math.min(...tocHeadings.map((h) => h.depth)) : 1;
 
 <BaseLayout
   title={post.data.title}
-  description={post.data.excerpt || post.data.title}
+  description={postExcerpt || post.data.title}
   activeNav={isLeetCode ? 'leetcode' : 'home'}
   isArticle={true}
 >
@@ -59,10 +65,10 @@ const minDepth = hasToc ? Math.min(...tocHeadings.map((h) => h.depth)) : 1;
         <h1 class="post-title" data-pagefind-meta="title">{post.data.title}</h1>
         <div class="post-meta-row">
           <time
-            datetime={post.data.date.toISOString()}
-            data-pagefind-meta={`date:${formatDateISO(post.data.date)}`}
+            datetime={postDate.toISOString()}
+            data-pagefind-meta={`date:${formatDateISO(postDate)}`}
           >
-            {formatDateChinese(post.data.date)}
+            {formatDateChinese(postDate)}
           </time>
           {
             post.data.tags.length > 0 && (
