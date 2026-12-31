@@ -14,16 +14,33 @@ const stringList = z
       .filter(Boolean);
   });
 
+const optionalDate = z.preprocess(
+  (val) => (val === null || val === undefined || val === '' ? undefined : val),
+  z.coerce.date().optional()
+);
+
+const optionalString = z
+  .union([z.string(), z.null(), z.undefined()])
+  .transform((val) => {
+    if (typeof val !== 'string') return undefined;
+    const trimmed = val.trim();
+    return trimmed ? trimmed : undefined;
+  });
+
+const optionalSection = z
+  .union([z.enum(['blog', 'leetcode']), z.null(), z.undefined()])
+  .transform((val) => val ?? undefined);
+
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
-    title: z.string(),
-    date: z.coerce.date().optional(),
+    title: z.coerce.string(),
+    date: optionalDate,
     tags: stringList,
     categories: stringList,
-    section: z.enum(['blog', 'leetcode']).optional(),
-    legacyUrl: z.string().optional(),
-    excerpt: z.string().optional(),
+    section: optionalSection,
+    legacyUrl: optionalString,
+    excerpt: optionalString,
   }),
 });
 
